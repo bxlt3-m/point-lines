@@ -1,0 +1,5 @@
+/* Page style for the Rose page. Edit freely. */
+:root {
+  --page-bg: #000;                       /* also set view.background in rose.config.js so the canvas matches */
+  --badge-color: rgba(255, 255, 255, .5);
+}

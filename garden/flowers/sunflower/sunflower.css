@@ -1,0 +1,5 @@
+/* Page style for the Sunflower page. Edit freely. */
+:root {
+  --page-bg: #000;                       /* also set view.background in sunflower.config.js so the canvas matches */
+  --badge-color: rgba(255, 255, 255, .5);
+}

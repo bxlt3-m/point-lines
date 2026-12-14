@@ -1,0 +1,5 @@
+/* Page style for the Mixed Bouquet page. Edit freely. */
+:root {
+  --page-bg: #000;                       /* also set view.background in mixed-bouquet.config.js so the canvas matches */
+  --badge-color: rgba(255, 255, 255, .5);
+}
