@@ -3,12 +3,17 @@
 Flowers drawn from points and hairlines in WebGL. No build step, no dependencies to install.
 
 ```
-index.html           main page
+index.html           main page (markup only)
+404.html             page shown for any address that does not exist
+favicon.svg/.ico, apple-touch-icon.png, icon-*.png, site.webmanifest   site icons
+css/home.css         main page styles
+js/                  main page behaviour: tile reveal, smooth scroll, cursor, intro
+CUSTOMIZE.md         how to change the main page
 garden/              eight flowers, each also on its own page (ES modules)
-tulip/               tulip bouquet (single file for now)
-butterfly-lily/      lily with butterflies (single file for now)
+tulip/               tulip bouquet (ES modules)
+butterfly-lily/      lily with butterflies (ES modules)
 shared/              engine and kits used by the sites above
-assets/              images and libraries for the main page
+assets/              tile images and GSAP, ScrollTrigger and Lenis for the main page
 screenshots/         one image per flower
 vercel.json          hosting settings
 ```
@@ -22,5 +27,7 @@ npx serve .
 ## Deploy
 
 Push the folder to a Git repository and import it in Vercel. No framework, no build command, output directory is the repository root.
+
+Each site has its own `README.md`, and every flower or site has a `CUSTOMIZE.md` that explains how to change its colours and layout.
 
 Every page lives at a path with a trailing slash (`/garden/`, `/garden/flowers/lily/`) so relative file paths keep working.

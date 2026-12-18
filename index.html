@@ -4,72 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <title>Point-Lines | Flowers drawn in points of light</title>
 
 <meta name="description" content="Ten flower bouquets drawn from points and hairlines. A garden of eight flowers, a tulip bouquet, and a lily with butterflies. Drag to turn them, scroll to get closer.">
-<style>
-:root{color-scheme:dark;--ink:#fff;--mute:rgba(255,255,255,.62);--line:rgba(255,255,255,.14);--font:"Segoe UI","Segoe UI Variable Text",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;--label:Bahnschrift,"DIN Alternate","Arial Narrow",sans-serif}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:#000}
-body{margin:0;background:#000;color:var(--ink);font-family:var(--font);font-weight:400;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-img{display:block;max-width:100%}
-html.lenis,html.lenis body{height:auto}
-.lenis.lenis-smooth{scroll-behavior:auto!important}
-
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 26px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:#0a0a0a;color:#fff;font:600 15px/1 var(--font);cursor:pointer;white-space:nowrap;transition:background .22s ease,border-color .22s ease,transform .14s ease}
-.btn:active{transform:scale(.97)}
-.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
-@media (hover:hover){.btn:hover{background:#1a1a1a;border-color:rgba(255,255,255,.34)}}
-
-.reveal{position:relative;height:400svh}
-.stage{position:sticky;top:12px;height:calc(100svh - 24px);margin:12px;border:1px solid var(--line);border-radius:22px;background:#000;overflow:hidden;contain:layout paint}
-.tile{position:absolute;left:0;top:0;object-fit:cover;background:#000;outline:1px solid rgba(255,255,255,.1);outline-offset:-1px;will-change:transform;user-select:none;-webkit-user-drag:none}
-.group{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:0 24px;pointer-events:none}
-.hl{position:relative;text-align:center}
-h1{margin:0;font-weight:600;font-size:clamp(34px,6.7vw,88px);line-height:1.22;letter-spacing:-.01em;text-wrap:balance;max-width:12ch}
-.after{position:absolute;top:100%;left:50%;translate:-50% 0;margin-top:20px;width:max-content;max-width:min(88vw,520px);display:flex;flex-direction:column;align-items:center;gap:24px;opacity:0}
-.sub{margin:0;color:rgba(255,255,255,.55);font-size:14px;line-height:1.6;max-width:34ch;text-wrap:balance}
-.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.row .btn{pointer-events:none}
-.hint{position:absolute;left:0;right:0;bottom:30px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:14px;color:rgba(255,255,255,.55);font:600 10px/1 var(--label);letter-spacing:.34em;text-transform:uppercase;pointer-events:none}
-.hint i{display:block;width:1px;height:36px;background:rgba(255,255,255,.55);transform-origin:top}
-
-.ways{padding:clamp(72px,10vw,150px) clamp(20px,6vw,96px);max-width:1440px;margin:0 auto}
-.ways h2{margin:0 0 clamp(36px,5vw,64px);font-weight:600;font-size:clamp(28px,3.6vw,52px);line-height:1.3}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,28px)}
-.card{display:flex;flex-direction:column;gap:18px}
-.card img{width:100%;aspect-ratio:1/1;object-fit:cover;border:1px solid var(--line);background:#000}
-.card h3{margin:0;font-size:22px;font-weight:600}
-.card p{margin:0;color:var(--mute);line-height:1.9;font-size:15px;max-width:38ch}
-.card .btn{align-self:flex-start;margin-top:auto}
-@media (max-width:860px){.cards{grid-template-columns:1fr}}
-footer{border-top:1px solid var(--line);padding:32px clamp(20px,6vw,96px) calc(32px + env(safe-area-inset-bottom,0));display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;color:var(--mute);font-size:13px;max-width:1440px;margin:0 auto}
-
-#cur{position:fixed;left:0;top:0;z-index:100;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .2s;will-change:transform}
-#cur svg{position:absolute;left:-12px;top:0;width:24px;height:28px;overflow:visible;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
-.has-cursor #cur{opacity:1}
-@media (hover:hover) and (pointer:fine){.has-cursor,.has-cursor *{cursor:none!important}}
-@media (hover:none),(pointer:coarse){#cur{display:none}}
-@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
-</style>
+<link rel="stylesheet" href="css/home.css">
 </head>
 <body id="top">
 
 <section class="reveal" id="reveal" aria-label="Flowers drawn in points of light">
   <div class="stage" id="stage">
-    <img class="tile" data-c="L" data-j="-3" src="assets/tile-09.webp" alt="" width="1000" height="625" draggable="false">
-    <img class="tile" data-c="L" data-j="-2" src="assets/tile-06.webp" alt="" width="1000" height="625" draggable="false">
-    <img class="tile" data-c="L" data-j="-1" src="assets/tile-03.webp" alt="" width="1000" height="625" draggable="false">
-    <img class="tile" data-c="L" data-j="0" src="assets/tile-01.webp" alt="" width="1000" height="625" draggable="false">
-    <img class="tile" data-c="R" data-j="-3" src="assets/tile-02.webp" alt="" width="1000" height="625" draggable="false">
-    <img class="tile" data-c="R" data-j="-2" src="assets/tile-07.webp" alt="" width="1000" height="625" draggable="false">
-    <img class="tile" data-c="R" data-j="-1" src="assets/tile-05.webp" alt="" width="1000" height="625" draggable="false">
-    <img class="tile" data-c="R" data-j="0" src="assets/tile-04.webp" alt="" width="1000" height="625" draggable="false">
-    <img class="tile" data-c="C" data-j="0" src="assets/tile-10.webp" alt="" width="1000" height="625" draggable="false">
-    <img class="tile" data-c="C" data-j="1" src="assets/tile-02.webp" alt="" width="1000" height="625" draggable="false">
-    <img class="tile" data-c="C" data-j="2" src="assets/tile-09.webp" alt="" width="1000" height="625" draggable="false">
-    <img class="tile" data-c="C" data-j="3" src="assets/tile-08.webp" alt="" width="1000" height="625" draggable="false">
     <div class="group">
       <div class="hl" id="hl">
         <h1 id="h1">Every petal is a point of light</h1>
@@ -92,6 +39,21 @@ footer{border-top:1px solid var(--line);padding:32px clamp(20px,6vw,96px) calc(3
   </div>
 </section>
 
+<section class="flowers" id="flowers">
+  <h2>Each flower on its own page</h2>
+  <p class="lede">Eight pages, one flower each. Open one to watch it bloom on its own.</p>
+  <ul class="flower-list">
+    <li><a href="/garden/flowers/lily/"><img src="assets/tile-01.webp" alt="Lily" loading="lazy" width="1000" height="625"><span>Lily</span></a></li>
+    <li><a href="/garden/flowers/rose/"><img src="assets/tile-02.webp" alt="Rose" loading="lazy" width="1000" height="625"><span>Rose</span></a></li>
+    <li><a href="/garden/flowers/spider-lily/"><img src="assets/tile-03.webp" alt="Spider Lily" loading="lazy" width="1000" height="625"><span>Spider Lily</span></a></li>
+    <li><a href="/garden/flowers/blue-spider-lily/"><img src="assets/tile-04.webp" alt="Blue Spider Lily" loading="lazy" width="1000" height="625"><span>Blue Spider Lily</span></a></li>
+    <li><a href="/garden/flowers/sunflower/"><img src="assets/tile-05.webp" alt="Sunflower" loading="lazy" width="1000" height="625"><span>Sunflower</span></a></li>
+    <li><a href="/garden/flowers/lavender/"><img src="assets/tile-06.webp" alt="Lavender" loading="lazy" width="1000" height="625"><span>Lavender</span></a></li>
+    <li><a href="/garden/flowers/hydrangea/"><img src="assets/tile-07.webp" alt="Hydrangea" loading="lazy" width="1000" height="625"><span>Hydrangea</span></a></li>
+    <li><a href="/garden/flowers/mixed-bouquet/"><img src="assets/tile-08.webp" alt="Mixed Bouquet" loading="lazy" width="1000" height="625"><span>Mixed Bouquet</span></a></li>
+  </ul>
+</section>
+
 <footer><span>Point-Lines</span><span>Drawn with WebGL. Best on a recent phone or laptop.</span></footer>
 
 <div id="cur" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M12 0 L22.5 26 L12 20.5 L1.5 26 Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
@@ -99,118 +61,6 @@ footer{border-top:1px solid var(--line);padding:32px clamp(20px,6vw,96px) calc(3
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script src="assets/vendor/lenis.min.js"></script>
-<script>
-(() => {
-  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
-  const sm = x => x * x * (3 - 2 * x);
-
-  const sec = document.getElementById('reveal'), stage = document.getElementById('stage');
-  const hl = document.getElementById('hl'), after = document.getElementById('after'), row = document.getElementById('row'), hint = document.getElementById('hint');
-  const tiles = [...stage.querySelectorAll('.tile')].map(el => ({ el, c: el.dataset.c, j: +el.dataset.j }));
-
-  /* Tile Reveal. Values follow the reference panel: 3 columns, 28px gap, 720px grid, square tiles,
-     alternate direction, zoom 2.05, 300vh of scroll, scrub 0.08s. */
-  const GAP = 28, ZOOM = 2.05;
-  let afterH = 0;
-  const measure = () => { afterH = after.offsetHeight + 20; };
-
-  function render(p) {
-    const W = stage.clientWidth, H = stage.clientHeight;
-    const gridW = Math.min(720, W * .825), tile = (gridW - 2 * GAP) / 3;
-    const ratio = lerp(1.85, 1.35, clamp((W - 320) / 616, 0, 1));         // row pitch / tile size
-    const z = 1 + (ZOOM - 1) * sm(seg(p, .5, .95)), h = tile * z, pz = ratio * h;
-    const Ku = 1.21 * H / (ratio * tile);                                   // scroll travel, in row pitches
-    const uS = (-tile / 2 - H / 2) / (ratio * tile), uC = (H / 2 + tile / 2) / (ratio * tile);
-    const dxBase = (tile + GAP) * z * (1 + 1.8 * Math.max(0, p - .58));     // side columns drift outward
-    const dx = lerp(dxBase, Math.max(dxBase, W / 2 + h / 2 + 6), sm(seg(p, .62, .88)));  // and are fully out of the frame by the end
-    const w = sm(seg(p, .6, .8)), d0 = h * (.69 + 2.08 * seg(p, .7, 1));    // middle column splits around the headline
-    for (const t of tiles) {
-      let x = W / 2, y;
-      if (t.c === 'C') {
-        let o = (uC - Ku * p + t.j) * pz;
-        const sg = t.j < 2 ? -1 : 1, n = (t.j === 1 || t.j === 2) ? 0 : 1;
-        o = lerp(o, sg * (d0 + n * h * 1.1), w);
-        y = H / 2 + o;
-      } else {
-        x = W / 2 + (t.c === 'L' ? -dx : dx);
-        y = H / 2 + (uS + Ku * p + t.j) * pz;
-      }
-      const s = t.el.style;
-      s.width = s.height = h + 'px';
-      s.transform = `translate3d(${x - h / 2}px,${y - h / 2}px,0)`;
-      s.visibility = (y + h / 2 < 0 || y - h / 2 > H || x + h / 2 < 0 || x - h / 2 > W) ? 'hidden' : 'visible';
-    }
-    const o = seg(p, .84, .98);
-    after.style.opacity = o;
-    after.style.transform = `translateY(${(1 - o) * 14}px)`;
-    hl.style.transform = `translateY(${-afterH / 2 * o}px)`;
-    row.querySelectorAll('.btn').forEach(b => b.style.pointerEvents = o > .6 ? 'auto' : 'none');
-    hint.style.opacity = 1 - seg(p, 0, .03);
-  }
-  window.__render = render;
-
-  const hasLibs = window.gsap && window.ScrollTrigger && window.Lenis;
-  if (RM) {
-    sec.style.height = '100svh';
-    measure(); render(1);
-  } else if (hasLibs) {
-    gsap.registerPlugin(ScrollTrigger);
-    const lenis = window.__lenis = new Lenis({ duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add(t => lenis.raf(t * 1000));
-    gsap.ticker.lagSmoothing(0);
-    const st = { p: 0 };
-    ScrollTrigger.create({
-      trigger: sec, start: 'top top', end: 'bottom bottom',
-      onUpdate: self => gsap.to(st, { p: self.progress, duration: .08, ease: 'none', overwrite: true, onUpdate: () => render(st.p) }),
-      onRefresh: self => { measure(); st.p = self.progress; render(st.p); }
-    });
-    gsap.from('#h1', { opacity: 0, y: 16, duration: 1.1, ease: 'power3.out', delay: .1 });
-    gsap.timeline({ repeat: -1, repeatDelay: .25 })
-      .fromTo('#hline', { scaleY: 0, transformOrigin: 'top' }, { scaleY: 1, duration: .9, ease: 'power2.inOut' })
-      .set('#hline', { transformOrigin: 'bottom' })
-      .to('#hline', { scaleY: 0, duration: .9, ease: 'power2.inOut' });
-  } else {
-    const prog = () => clamp(-sec.getBoundingClientRect().top / (sec.offsetHeight - innerHeight), 0, 1);
-    let tick = false;
-    addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(() => { tick = false; render(prog()); }); } }, { passive: true });
-    addEventListener('resize', () => { measure(); render(prog()); });
-    measure(); render(prog());
-  }
-  addEventListener('resize', measure);
-  document.getElementById('discover').addEventListener('click', e => {
-    e.preventDefault();
-    const target = document.getElementById('ways');
-    if (window.__lenis) window.__lenis.scrollTo(target, { duration: 1.8 });
-    else target.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
-  });
-
-  /* Cursor: an arrow that turns toward where it moves and settles back when still. */
-  const cur = document.getElementById('cur'), REST = -35;
-  let px = 0, py = 0, lx = 0, ly = 0, ang = REST, tgt = REST, last = 0, seen = false, hot = false;
-  addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch') return;
-    if (!seen) { seen = true; lx = e.clientX; ly = e.clientY; document.documentElement.classList.add('has-cursor'); }
-    const dx = e.clientX - lx, dy = e.clientY - ly;
-    if (Math.hypot(dx, dy) > 4) { tgt = Math.atan2(dy, dx) * 180 / Math.PI + 90; lx = e.clientX; ly = e.clientY; last = performance.now(); }
-    px = e.clientX; py = e.clientY;
-    hot = !!e.target.closest('a,button');
-  }, { passive: true });
-  document.documentElement.addEventListener('mouseleave', () => { cur.style.opacity = 0; });
-  document.documentElement.addEventListener('mouseenter', () => { cur.style.opacity = ''; });
-  (function loop(now) {
-    if (seen) {
-      if (now - last > 700) tgt = REST;
-      const d = ((tgt - ang + 540) % 360) - 180;
-      ang += d * (RM ? 1 : 0.16);
-      cur.style.transform = `translate3d(${px}px,${py}px,0) rotate(${ang}deg) scale(${hot ? 1.2 : 1})`;
-    }
-    requestAnimationFrame(loop);
-  })(0);
-})();
-</script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
