@@ -1,5 +1,5 @@
 // Rose: geometry builder. Colours, sizes and positions come from rose.config.js.
-import { LIGHT, TAU, cross, mix3, norm, rand, rnd, smooth } from '../../../shared/engine/math.js';
+import { cross, LIGHT, mix3, norm, rand, rnd, scale3, smooth, TAU } from '../../../shared/engine/math.js';
 import { HAIR, PTS, frame, put, surfSamples } from '../../../shared/kits/garden/buffers.js';
 import { addConnections, addLeaf, addStem, petalSurface } from '../../../shared/kits/garden/helpers.js';
 import CFG from './rose.config.js';
@@ -84,7 +84,7 @@ export function addRose(center, axis, L, opts = {}) {
       const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
       let sh = (0.38 + 0.80 * diff) * (0.52 + 0.48 * smooth(0.0, 0.40, u)) * (0.86 + 0.28 * rand());
       if (rimMask > 0.45 && rand() < 0.07) sh *= 1.45;
-      put(PTS, W, [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)], [0, 0, 0], rand(), 0);
+      put(PTS, W, scale3(c, sh), [0, 0, 0], rand(), 0);
       if (i % 18 === 0) surfSamples.push(W);
     }
 

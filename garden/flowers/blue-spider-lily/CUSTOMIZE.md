@@ -106,3 +106,5 @@ view: { /* ... */ background: hex('#06101f') },
 - **Colour did not change:** hard refresh (Ctrl+Shift+R). Browsers cache modules.
 - **Slow on a phone:** lower `threads.count` and `ptsPerTepal` values.
 - **Nothing draws and the console shows `WebGL unavailable`:** the browser has WebGL turned off.
+
+> You can also change these settings live at `/customize/blue-spider-lily/` and copy the result.

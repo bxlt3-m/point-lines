@@ -1,5 +1,5 @@
 // Lavender: geometry builder. Colours, sizes and positions come from lavender.config.js.
-import { TAU, mix3, norm, rand, rnd, smooth } from '../../../shared/engine/math.js';
+import { mix3, norm, rand, rnd, scale3, smooth, TAU } from '../../../shared/engine/math.js';
 import { HAIR, PTS, frame, put, surfSamples } from '../../../shared/kits/garden/buffers.js';
 import { addConnections, addLeaf, addStem } from '../../../shared/kits/garden/helpers.js';
 import CFG from './lavender.config.js';
@@ -53,7 +53,7 @@ export function addLavenderSpike(basePt, tipPt, ctrlPt, L = 1.15) {
           if (u > 0.86) c = mix3(c, C.lilacMist, smooth(0.86, 1.0, u) * 0.65);
         }
         const sh = rnd(0.82, 1.24);
-        put(PTS, p, [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)], [0, 0, 0], rand(), 0);
+        put(PTS, p, scale3(c, sh), [0, 0, 0], rand(), 0);
         if (i % 16 === 0) surfSamples.push(p);
       }
 

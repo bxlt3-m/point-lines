@@ -1,5 +1,5 @@
 // Lily: geometry builder. Colours, sizes and positions come from lily.config.js.
-import { LIGHT, TAU, cross, mix3, norm, rand, rnd, smooth } from '../../../shared/engine/math.js';
+import { LIGHT, TAU, cross, mix3, norm, rand, rnd, scale3, smooth } from '../../../shared/engine/math.js';
 import { HAIR, PTS, frame, put, surfSamples } from '../../../shared/kits/garden/buffers.js';
 import { addConnections, addLeaf, addStem, petalSurface } from '../../../shared/kits/garden/helpers.js';
 import CFG from './lily.config.js';
@@ -52,7 +52,7 @@ export function addLilyPetal(fr, o, mode, nPts, nHair) {
     const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
     let sh = (0.36 + 0.8 * diff) * (0.55 + 0.45 * smooth(0, 0.3, u)) * (0.84 + 0.3 * rand());
     if (rand() < 0.04) sh *= 1.5;
-    c = [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)];
+    c = scale3(c, sh);
     put(PTS, W, c, [0, 0, 0], rand(), 0);
     if (i % 15 === 0) surfSamples.push(W);
   }

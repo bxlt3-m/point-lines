@@ -1,5 +1,5 @@
 // Sunflower: geometry builder. Colours, sizes and positions come from sunflower.config.js.
-import { LIGHT, TAU, cross, mix3, norm, rand, rnd, smooth } from '../../../shared/engine/math.js';
+import { cross, LIGHT, mix3, norm, rand, rnd, scale3, smooth, TAU } from '../../../shared/engine/math.js';
 import { HAIR, PTS, frame, put, surfSamples } from '../../../shared/kits/garden/buffers.js';
 import { addConnections, addLeaf, addStem, petalSurface } from '../../../shared/kits/garden/helpers.js';
 import CFG from './sunflower.config.js';
@@ -37,7 +37,7 @@ export function addSunflower(center, axis, L, opts = {}) {
       c = mix3( PAL.sunflowerOrange3, PAL.sunflowerYellow, rand());
     }
     const sh = rnd(0.82, 1.22);
-    put(PTS, p, [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)], [0, 0, 0], rand(), 0);
+    put(PTS, p, scale3(c, sh), [0, 0, 0], rand(), 0);
     if (i % 24 === 0) surfSamples.push(p);
   }
 
@@ -83,7 +83,7 @@ export function addSunflower(center, axis, L, opts = {}) {
       const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
       let sh = (0.44 + 0.76 * diff) * (0.68 + 0.32 * smooth(0, 0.25, u)) * (0.86 + 0.28 * rand());
       if (rand() < 0.05) sh *= 1.42;
-      put(PTS, W, [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)], [0, 0, 0], rand(), 0);
+      put(PTS, W, scale3(c, sh), [0, 0, 0], rand(), 0);
       if (i % 20 === 0) surfSamples.push(W);
     }
     for (let i = 0; i < 75; i++) {

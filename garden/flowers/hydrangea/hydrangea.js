@@ -1,5 +1,5 @@
 // Hydrangea: geometry builder. Colours, sizes and positions come from hydrangea.config.js.
-import { LIGHT, TAU, cross, mix3, norm, rand, rnd, smooth } from '../../../shared/engine/math.js';
+import { cross, LIGHT, mix3, norm, rand, rnd, scale3, smooth, TAU } from '../../../shared/engine/math.js';
 import { HAIR, PTS, frame, put, surfSamples } from '../../../shared/kits/garden/buffers.js';
 import { addConnections, addLeaf, addStem, petalSurface } from '../../../shared/kits/garden/helpers.js';
 import CFG from './hydrangea.config.js';
@@ -57,7 +57,7 @@ export function addHydrangeaFloret(center, axis, L, palette) {
       const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
       let sh = (0.44 + 0.76 * diff) * (0.66 + 0.34 * smooth(0, 0.25, u)) * (0.86 + 0.28 * rand());
       if (rand() < 0.05) sh *= 1.40;
-      put(PTS, W, [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)], [0, 0, 0], rand(), 0);
+      put(PTS, W, scale3(c, sh), [0, 0, 0], rand(), 0);
       if (i % 16 === 0) surfSamples.push(W);
     }
     for (let i = 0; i < 28; i++) {

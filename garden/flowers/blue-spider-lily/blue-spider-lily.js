@@ -1,5 +1,5 @@
 // Blue Spider Lily: geometry builder. Colours, sizes and positions come from blue-spider-lily.config.js.
-import { LIGHT, TAU, cross, mix3, norm, rand, rnd, smooth } from '../../../shared/engine/math.js';
+import { cross, LIGHT, mix3, norm, rand, rnd, scale3, smooth, TAU } from '../../../shared/engine/math.js';
 import { FIL, HAIR, PTS, frame, put, surfSamples } from '../../../shared/kits/garden/buffers.js';
 import { addConnections, addStem, petalSurface } from '../../../shared/kits/garden/helpers.js';
 import CFG from './blue-spider-lily.config.js';
@@ -54,7 +54,7 @@ export function addBlueFloret(center, axis, L, umbelUpWorld, nPtsPerTepal = 1850
       const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
       let sh = (0.42 + 0.78 * diff) * (0.64 + 0.36 * smooth(0.0, 0.20, u)) * (0.86 + 0.28 * rand());
       if (crestMask > 0.45 && rand() < 0.11) sh *= 1.58;
-      put(PTS, W, [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)], [0, 0, 0], rand(), 0);
+      put(PTS, W, scale3(c, sh), [0, 0, 0], rand(), 0);
       if (j % 18 === 0) surfSamples.push(W);
     }
     for (let j = 0; j < 70; j++) {
