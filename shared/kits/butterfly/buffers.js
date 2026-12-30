@@ -5,8 +5,24 @@ export const surfSamples = [];
 export const landingSpots = []; // 3D perches on petal rims & anthers for butterflies
 export const LIGHT = norm([-0.32, 0.58, 0.75]);
 
+export function clearBuffers() { PTS.length = HAIR.length = CONN.length = POLLEN.length = surfSamples.length = landingSpots.length = 0; }
+
+// The 8 extra floats of a vertex: 4 palette indices and 4 weights (zeros when the colour is fixed).
+export function packWeights(w) {
+  if (!w) return [0, 0, 0, 0, 0, 0, 0, 0];
+  const e = Object.entries(w).sort((a, b) => b[1] - a[1]), top = e.slice(0, 4);
+  let all = 0, kept = 0;
+  for (const x of e) all += x[1];
+  for (const x of top) kept += x[1];
+  const k = kept > 0 ? all / kept : 0, out = [];
+  for (let i = 0; i < 4; i++) out.push(top[i] ? +top[i][0] : 0);
+  for (let i = 0; i < 4; i++) out.push(top[i] ? top[i][1] * k : 0);
+  return out;
+}
+
+// 19 floats per vertex: position, colour, hair vector, seed, flag, then the palette indices and weights.
 export function put(arr, p, c, v, seed, flag) {
-  arr.push(p[0], p[1], p[2], c[0], c[1], c[2], v[0], v[1], v[2], seed, flag);
+  arr.push(p[0], p[1], p[2], c[0], c[1], c[2], v[0], v[1], v[2], seed, flag, ...packWeights(c.w));
 }
 
 export function frame(center, axis) {

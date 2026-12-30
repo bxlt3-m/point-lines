@@ -31,3 +31,15 @@ Push the folder to a Git repository and import it in Vercel. No framework, no bu
 Each site has its own `README.md`, and every flower or site has a `CUSTOMIZE.md` that explains how to change its colours and layout.
 
 Every page lives at a path with a trailing slash (`/garden/`, `/garden/flowers/lily/`) so relative file paths keep working.
+
+## Customize a flower
+
+Open `/customize/<flower>/` (for example `/customize/lily/`). Change colours, camera, layout and seed, then use **Copy for AI** to copy a prompt, the component source (one self-contained HTML file) or just the configuration. See `STRUCTURE.md` for how it is built.
+
+## License
+
+Copyright (c) 2026 [Farah Mohamed Amine](https://github.com/bxlt3-m). Released under the [MIT License](LICENSE).
+
+Repository: https://github.com/bxlt3-m/point-lines
+
+The libraries in `assets/vendor/` keep their own licences, listed in [assets/vendor/LICENSES.md](assets/vendor/LICENSES.md).

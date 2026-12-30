@@ -1,5 +1,5 @@
 // Tulip bouquet: geometry builder. Colours, sizes and positions come from tulip.config.js.
-import { LIGHT, TAU, clamp, cross, mix3, norm, rand, rnd, smooth } from '../../shared/engine/math.js';
+import { LIGHT, TAU, clamp, cross, mix3, norm, rand, rnd, scale3, smooth } from '../../shared/engine/math.js';
 import { CONN, HAIR, PTS, frame, put, surfSamples } from '../../shared/kits/tulip/buffers.js';
 import CFG from './tulip.config.js';
 const PAL = CFG.palette;
@@ -85,7 +85,7 @@ export function addTepal(fr, o, mode, nPts, nHair) {
     const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
     let sh = (0.38 + 0.8 * diff) * (0.58 + 0.42 * smooth(0, 0.28, u)) * (0.84 + 0.3 * rand());
     if (rand() < 0.04) sh *= 1.5;
-    c = [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)];
+    c = scale3(c, sh);
     put(PTS, W, c, [0, 0, 0], rand(), 0);
     if (i % 14 === 0) surfSamples.push(W);
   }
@@ -131,7 +131,7 @@ export function addTulipStamens(fr, L) {
     const p = [rad * Math.cos(th), rad * Math.sin(th), L * 0.48 * t];
     const c = mix3( PAL.tulipStamensLime, PAL.tulipStamensYellow, smooth(0.55, 1.0, t));
     const sh = rnd(0.75, 1.15);
-    put(PTS, fr.pt(p), c.map(x => Math.min(1, x * sh)), [0, 0, 0], rand(), 0);
+    put(PTS, fr.pt(p), scale3(c, sh), [0, 0, 0], rand(), 0);
   }
   // 6 upright stamens
   for (let i = 0; i < 6; i++) {
@@ -185,7 +185,7 @@ export function addBud(center, axis, L) {
     let c = mix3( PAL.budGreen, PAL.budPink, smooth(0.30, 0.90, s));
     if (seam < -0.72) c = mix3(c, PAL.budGreen2, 0.55);
     const sh = (0.32 + 0.8 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2])) * rnd(0.85, 1.15);
-    put(PTS, p, c.map(x => Math.min(1, x * sh)), [0, 0, 0], rand(), 0);
+    put(PTS, p, scale3(c, sh), [0, 0, 0], rand(), 0);
     if (i % 14 === 0) surfSamples.push(p);
     if (i % 22 === 0) {
       const d = fr.dir(norm([Math.cos(th) + rnd(-.4, .4), Math.sin(th) + rnd(-.4, .4), rnd(-.3, .5)])).map(x => x * L * rnd(0.02, 0.05));
@@ -245,4 +245,5 @@ export function buildScene() {
   }
 }
 export { buildScene as build };
+export const key = 'tulip';
 export { default as config } from './tulip.config.js';

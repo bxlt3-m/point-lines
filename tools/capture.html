@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>capture</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}</style></head>
+<body><canvas id="gl"></canvas>
+<script type="module">
+// Used only by tools/make-tooltips.py: loads one flower plainly so it can be photographed.
+const n = new URLSearchParams(location.search).get('f');
+const W = { tulip: ['../tulip/js/tulip.js', '../shared/kits/tulip/viewer.js'], 'butterfly-lily': ['../butterfly-lily/js/flower.js', '../shared/kits/butterfly/viewer.js'] }[n] || [`../garden/flowers/${n}/${n}.js`, '../shared/kits/garden/viewer.js'];
+const flower = await import(W[0]);
+const { startViewer } = await import(W[1]);
+const CFG = flower.config;
+if (CFG.seed == null) CFG.seed = 20261110;
+// build() is wrapped so the picture script can drop vertices after each rebuild (window.__filter)
+const shown = { ...flower, build: () => { flower.build(); window.__filter && window.__filter(); } };
+const api = startViewer({ canvas: document.getElementById('gl'), flowers: [shown], initial: flower.key });
+window.cap = { CFG, api, KEY: flower.key };
+</script></body></html>

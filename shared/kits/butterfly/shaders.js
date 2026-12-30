@@ -2,6 +2,9 @@
 export const VS = `
 attribute vec3 aPos, aCol, aVec;
 attribute vec2 aSF;
+attribute vec4 aWi, aWw;
+uniform vec3 uPal[64]; // palette change since the geometry was built (zero until a colour is edited)
+uniform float uFlat;
 uniform mat3 uR;
 uniform float uT, uF, uAsp, uPs, uAlpha, uBias, uHair, uMode, uPulse;
 varying vec4 vC;
@@ -40,8 +43,14 @@ void main(){
   float sizeMult = (uMode > 1.5) ? (s * 0.62) : (uMode > 0.5 ? (0.8 + 0.7 * sin(uT * 3.2 + s * 40.0)) : 1.0);
   gl_PointSize = uPs * sizeMult * 6.2 / w;
 
-  vec3 col = aCol * (1.0 + uPulse * 0.38 * sin(uT * 2.6 - length(aPos.xy) * 2.2));
-  vC = vec4(col, uAlpha * (uMode > 1.5 ? 0.95 : (1.0 - 0.45 * tip)));
+  vec3 base = aCol;
+  float ws = aWw.x + aWw.y + aWw.z + aWw.w;
+  if (ws > 0.0) {
+    vec3 d = aWw.x * uPal[int(aWi.x + 0.5)] + aWw.y * uPal[int(aWi.y + 0.5)] + aWw.z * uPal[int(aWi.z + 0.5)] + aWw.w * uPal[int(aWi.w + 0.5)];
+    base = uFlat > 0.5 ? clamp((aCol + d) / ws, 0.0, 1.0) : clamp(aCol + d, 0.0, 1.0);
+  }
+  vec3 col = base * (1.0 + uPulse * 0.38 * sin(uT * 2.6 - length(aPos.xy) * 2.2));
+  vC = uFlat > 0.5 ? vec4(base, 1.0) : vec4(col, uAlpha * (uMode > 1.5 ? 0.95 : (1.0 - 0.45 * tip)));
 }`;
 
 export const FS = `

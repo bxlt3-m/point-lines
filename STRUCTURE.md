@@ -295,3 +295,18 @@ To try it locally, run `npx serve .` from the root and open `http://localhost:30
 ## Files that are not in the project folder
 
 Five single-file previews were made only to show the pages inside a chat window: `home-preview.html`, `garden-preview.html`, `tulip-preview.html`, `butterfly-lily-preview.html` and `404-preview.html`. They are built from these sources and are not part of the project.
+
+## Customize pages
+
+Each of these flowers links to its customize page with a "Customize" button at the bottom (`shared/customize/link.css`; above the switcher in the garden hub, inside the bottom bar on the butterfly-lily), on its own page and in the garden hub. The mixed bouquet has none.
+
+`/customize/<flower>/` lets a visitor change one flower live and copy the result. Done for lily, rose, spider-lily, blue-spider-lily, sunflower, lavender, hydrangea, tulip and butterfly-lily. Each kit has its own viewer: garden flowers use `shared/kits/garden/`, the tulip `shared/kits/tulip/`, the butterfly-lily `shared/kits/butterfly/`. For the butterfly-lily, `butterfly-lily/js/flower.js` joins the lily and butterfly configs into one config (one palette, plus the butterfly count and dots); its Copy configuration gives both config files.
+
+- `customize/<flower>/index.html`, `main.js`: the page (generated, see below).
+- `customize/<flower>/standalone.tpl.js`: template behind "Copy component source" (one self-contained HTML file).
+- `shared/customize/app.js`: panel, colour picker, pipette lens, copy menu, loading states. `groups.js` names the colour groups; `customize.css` is the look.
+- `tools/make-customize.mjs`: regenerates the pages and templates. Dev only, needs `esbuild` (`npm i esbuild`, then `node tools/make-customize.mjs`). The site itself still has no build step.
+
+How colours update live: each point stores which palette entries it blends (up to 4) and the shader applies palette changes on the GPU (`uPal` in the kit's `shaders.js`, 19 floats per point in its `buffers.js`). Colours that are not in the palette (for example the moon and stars of blue-spider-lily) stay fixed. Layout, threads and seed rebuild the flower.
+
+A new `seed` field in each flower config sets the random pattern (default 20261110, the previous fixed value).

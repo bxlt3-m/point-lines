@@ -154,3 +154,5 @@ view: { /* ... */ background: hex('#06101f') },
 - **Colour did not change:** hard refresh (Ctrl+Shift+R). Browsers cache modules.
 - **Slow on a phone:** lower `threads.count`.
 - **`WebGL unavailable` in the console:** the browser has WebGL turned off.
+
+> You can also change these settings live at `/customize/butterfly-lily/` and copy the result.

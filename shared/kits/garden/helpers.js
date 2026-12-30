@@ -1,4 +1,4 @@
-import { LIGHT, TAU, clamp, cross, mix3, norm, rand, rnd, smooth } from '../../engine/math.js';
+import { LIGHT, TAU, clamp, cross, mix3, norm, rand, rnd, scale3, smooth } from '../../engine/math.js';
 import { CONN, HAIR, PTS, frame, put, surfSamples } from './buffers.js';
 // Geometry helpers shared by all garden flowers: stems, leaves, petal surfaces and the faint background threads.
 export function addStem(a, ctrl, b, rad, nPts = 3600, darkCol = [0.14, 0.30, 0.11], liteCol = [0.28, 0.50, 0.18]) {
@@ -10,7 +10,7 @@ export function addStem(a, ctrl, b, rad, nPts = 3600, darkCol = [0.14, 0.30, 0.1
     const diff = Math.max(0, n[0] * LIGHT[0] + Math.abs(n[2]) * LIGHT[2]);
     const col = mix3(darkCol, liteCol, 0.25 + 0.75 * diff);
     const sh = rnd(0.82, 1.15);
-    put(PTS, p, col.map(x => Math.min(1, x * sh)), [0, 0, 0], rand(), 0);
+    put(PTS, p, scale3(col, sh), [0, 0, 0], rand(), 0);
     if (i % 45 === 0) surfSamples.push(p);
   }
 }
@@ -34,7 +34,7 @@ export function addConnections(count = 5600, tint = [1.0, 0.94, 0.92]) {
     if (dx < 0.2 || dx > 1.0) continue;
     const z = Math.min(a[2], b[2]) - rnd(0.22, 0.54);
     const g = rnd(0.30, 0.88);
-    const col = [g * tint[0], g * tint[1], g * tint[2]];
+    const col = scale3(tint, g);
     put(CONN, [a[0], a[1], z], col, [0, 0, 0], rand(), 0);
     put(CONN, [b[0], b[1], z], col, [0, 0, 0], rand(), 0);
     made++;
@@ -98,7 +98,7 @@ export function addLeaf(origin, axis, az, L, wRatio = 0.14, dCol = [0.10, 0.26, 
     if (av < 0.07) c = mix3(c, lCol, 0.6);
     const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
     const sh = (0.36 + 0.78 * diff) * (0.55 + 0.45 * smooth(0, 0.3, u)) * (0.85 + 0.30 * rand());
-    put(PTS, W, [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)], [0, 0, 0], rand(), 0);
+    put(PTS, W, scale3(c, sh), [0, 0, 0], rand(), 0);
     if (i % 18 === 0) surfSamples.push(W);
   }
   for (let i = 0; i < 140; i++) {

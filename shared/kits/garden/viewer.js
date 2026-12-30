@@ -24,9 +24,9 @@ export function startViewer({ canvas: cv, flowers, initial = flowers[0].key }) {
   gl.useProgram(prog);
 
   const loc = {};
-  for (const n of ['aPos', 'aCol', 'aVec', 'aSF']) loc[n] = gl.getAttribLocation(prog, n);
+  for (const n of ['aPos', 'aCol', 'aVec', 'aSF', 'aWi', 'aWw']) loc[n] = gl.getAttribLocation(prog, n);
   const U = {};
-  for (const n of ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair', 'uCamW', 'uCamY', 'uBloom', 'uDir']) {
+  for (const n of ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair', 'uCamW', 'uCamY', 'uBloom', 'uDir', 'uPal', 'uFlat']) {
     U[n] = gl.getUniformLocation(prog, n);
   }
 
@@ -40,21 +40,34 @@ export function startViewer({ canvas: cv, flowers, initial = flowers[0].key }) {
   function uploadBuf(slot, arr) {
     gl.bindBuffer(gl.ARRAY_BUFFER, slot.b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
-    slot.n = arr.length / 11;
+    slot.n = arr.length / 19;
   }
 
   function bindBuf(o) {
     gl.bindBuffer(gl.ARRAY_BUFFER, o.b);
-    const S = 44;
+    const S = 76;
     gl.enableVertexAttribArray(loc.aPos); gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, S, 0);
     gl.enableVertexAttribArray(loc.aCol); gl.vertexAttribPointer(loc.aCol, 3, gl.FLOAT, false, S, 12);
     gl.enableVertexAttribArray(loc.aVec); gl.vertexAttribPointer(loc.aVec, 3, gl.FLOAT, false, S, 24);
     gl.enableVertexAttribArray(loc.aSF);  gl.vertexAttribPointer(loc.aSF,  2, gl.FLOAT, false, S, 36);
+    gl.enableVertexAttribArray(loc.aWi);  gl.vertexAttribPointer(loc.aWi,  4, gl.FLOAT, false, S, 44);
+    gl.enableVertexAttribArray(loc.aWw);  gl.vertexAttribPointer(loc.aWw,  4, gl.FLOAT, false, S, 60);
   }
 
 
+  // Palette colours are tagged so every vertex stores which palette entries it blends; the shader rebuilds colours from uPal.
+  let palList = [], palBase = [], flatReq = null;
+  const palFlat = new Float32Array(64 * 3);
+  function tagPal(P) {
+    palList = []; palBase = [];
+    if (!P) return;
+    const ks = Object.keys(P);
+    if (ks.length > 64) return;
+    ks.forEach((k, i) => { const c = P[k]; if (Array.isArray(c) && c.length === 3) { c.w = { [i]: 1 }; palList[i] = c; palBase[i] = [c[0], c[1], c[2]]; } });
+  }
+
   const FLOWER_META = {};
-    for (const f of flowers) FLOWER_META[f.key] = { label: f.config.label, ...f.config.view, build: f.build };
+    for (const f of flowers) FLOWER_META[f.key] = { label: f.config.label, ...f.config.view, seed: f.config.seed, build: f.build };
 
   const FLOWER_KEYS = Object.keys(FLOWER_META);
   let currentFlower = initial;
@@ -101,8 +114,10 @@ export function startViewer({ canvas: cv, flowers, initial = flowers[0].key }) {
       if (active) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     });
 
-    seedRng(20261110);
+    seedRng(meta.seed ?? 20261110);
     clearBuffers();
+    const fl = flowers.find(f => f.key === key);
+    tagPal(fl && fl.config && fl.config.palette);
     meta.build();
 
     uploadBuf(B.pts, PTS);
@@ -224,7 +239,7 @@ export function startViewer({ canvas: cv, flowers, initial = flowers[0].key }) {
     }
   }, { passive: true });
 
-  addEventListener('wheel', e => {
+  cv.addEventListener('wheel', e => {
     e.preventDefault();
     zoom.target = clamp(zoom.target * Math.exp(-e.deltaY * 0.0012), 0.55, 2.10);
   }, { passive: false });
@@ -297,6 +312,7 @@ export function startViewer({ canvas: cv, flowers, initial = flowers[0].key }) {
     const asp = cv.width / cv.height;
     const baseF = Math.min(meta.camW / meta.spanY, (meta.camW * asp) / meta.spanX);
 
+    const drawScene = flat => {
     gl.depthMask(true);
     const bg = meta.background || [0, 0, 0];
     gl.clearColor(bg[0], bg[1], bg[2], 1);
@@ -314,6 +330,9 @@ export function startViewer({ canvas: cv, flowers, initial = flowers[0].key }) {
     gl.uniform1f(U.uHair, 1.0 + 0.45 * Math.sin(t * 0.55));
     gl.uniform1f(U.uBloom, bloom.progress);
     gl.uniform1f(U.uDir, bloom.dir);
+    for (let i = 0; i < palList.length; i++) { const c = palList[i], b0 = palBase[i]; if (c) { palFlat[i * 3] = c[0] - b0[0]; palFlat[i * 3 + 1] = c[1] - b0[1]; palFlat[i * 3 + 2] = c[2] - b0[2]; } }
+    gl.uniform3fv(U.uPal, palFlat);
+    gl.uniform1f(U.uFlat, flat ? 1 : 0);
 
     // 1. Opaque point-cloud pass
     gl.disable(gl.BLEND);
@@ -322,6 +341,7 @@ export function startViewer({ canvas: cv, flowers, initial = flowers[0].key }) {
     gl.uniform1f(U.uBias, 0.0);
     bindBuf(B.pts);
     gl.drawArrays(gl.POINTS, 0, B.pts.n);
+    if (flat) return;
 
     // 2. Blended gossamer background lines, continuous stamen filaments & cilia
     gl.enable(gl.BLEND);
@@ -347,10 +367,13 @@ export function startViewer({ canvas: cv, flowers, initial = flowers[0].key }) {
       bindBuf(B.hair);
       gl.drawArrays(gl.LINES, 0, B.hair.n);
     }
+    };
+    drawScene(false);
+    if (flatReq) { const cb = flatReq; flatReq = null; drawScene(true); cb(cv); drawScene(false); }
 
     requestAnimationFrame(frameLoop);
   }
   requestAnimationFrame(frameLoop);
-    return { show: applyFlowerGeometry, buffers: () => ({ PTS, HAIR, FIL, CONN }), bloom };
+    return { show: applyFlowerGeometry, meta: FLOWER_META, flat: cb => { flatReq = cb; }, buffers: () => ({ PTS, HAIR, FIL, CONN }), bloom };
 
 }

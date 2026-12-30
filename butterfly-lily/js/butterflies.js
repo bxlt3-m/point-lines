@@ -1,6 +1,6 @@
 // The butterflies: one point-cloud butterfly template and the behaviour that flies, lands and takes off.
 import { TAU, mix3, rand, rnd, smooth } from '../../shared/engine/math.js';
-import { landingSpots } from '../../shared/kits/butterfly/buffers.js';
+import { landingSpots, packWeights } from '../../shared/kits/butterfly/buffers.js';
 import CFG from './butterflies.config.js';
 const PAL = CFG.palette;
 
@@ -79,6 +79,7 @@ function buildButterflyTemplate() {
 
 export function createButterflies() {
   const BFLY_TPL = buildButterflyTemplate();
+  for (const arr of [BFLY_TPL.forePts, BFLY_TPL.hindPts, BFLY_TPL.bodyPts]) for (const p of arr) p.wp = packWeights(p.col.w);   // palette weights, packed once
   const POINTS_PER_BFLY = (BFLY_TPL.forePts.length * 2) + (BFLY_TPL.hindPts.length * 2) + BFLY_TPL.bodyPts.length;
 
   // Create 5 Autonomous Interactive Butterflies
@@ -103,7 +104,7 @@ export function createButterflies() {
     });
   }
 
-  const BFLY_ARR = new Float32Array(N_BFLIES * POINTS_PER_BFLY * 11);
+  const BFLY_ARR = new Float32Array(N_BFLIES * POINTS_PER_BFLY * 19);
 
   function updateButterflies(dt, elapsed) {
     let ptr = 0;
@@ -192,7 +193,7 @@ export function createButterflies() {
       const cp = Math.cos(b.pitch), sp = Math.sin(b.pitch);
       const sc = b.scale;
 
-      const writePt = (lx, ly, lz, col, sz) => {
+      const writePt = (lx, ly, lz, col, sz, wp) => {
         // Scale -> Pitch around X -> Yaw around Z -> Translate to world
         const sx = lx * sc, sy0 = ly * sc, sz0 = lz * sc;
         const py = sy0 * cp - sz0 * sp;
@@ -212,6 +213,7 @@ export function createButterflies() {
         BFLY_ARR[ptr++] = 0;
         BFLY_ARR[ptr++] = sz;
         BFLY_ARR[ptr++] = 1.0;
+        for (let k = 0; k < 8; k++) BFLY_ARR[ptr++] = wp[k];
       };
 
       const cf = Math.cos(flapAngle), sf = Math.sin(flapAngle);
@@ -219,8 +221,8 @@ export function createButterflies() {
         const p = BFLY_TPL.forePts[i];
         const rx = p.x * cf - p.z * sf;
         const rz = p.x * sf + p.z * cf;
-        writePt(rx, p.y, rz, p.col, p.size);
-        writePt(-rx, p.y, rz, p.col, p.size);
+        writePt(rx, p.y, rz, p.col, p.size, p.wp);
+        writePt(-rx, p.y, rz, p.col, p.size, p.wp);
       }
 
       const ch = Math.cos(hindFlap), sh = Math.sin(hindFlap);
@@ -228,13 +230,13 @@ export function createButterflies() {
         const p = BFLY_TPL.hindPts[i];
         const rx = p.x * ch - p.z * sh;
         const rz = p.x * sh + p.z * ch;
-        writePt(rx, p.y, rz, p.col, p.size);
-        writePt(-rx, p.y, rz, p.col, p.size);
+        writePt(rx, p.y, rz, p.col, p.size, p.wp);
+        writePt(-rx, p.y, rz, p.col, p.size, p.wp);
       }
 
       for (let i = 0; i < BFLY_TPL.bodyPts.length; i++) {
         const p = BFLY_TPL.bodyPts[i];
-        writePt(p.x, p.y, p.z, p.col, p.size);
+        writePt(p.x, p.y, p.z, p.col, p.size, p.wp);
       }
     }
   }

@@ -1,5 +1,5 @@
 // Lily bouquet: geometry builder. Colours, sizes and positions come from lily.config.js.
-import { TAU, clamp, cross, mix3, norm, rand, rnd, smooth } from '../../shared/engine/math.js';
+import { TAU, clamp, cross, mix3, norm, rand, rnd, scale3, smooth } from '../../shared/engine/math.js';
 import { CONN, HAIR, LIGHT, POLLEN, PTS, frame, landingSpots, put, surfSamples } from '../../shared/kits/butterfly/buffers.js';
 import CFG from './lily.config.js';
 const PAL = CFG.palette;
@@ -128,7 +128,7 @@ export function addPetal(fr, o, mode, nPts, nHair, isHero) {
     const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
     let sh = (0.44 + 0.84 * diff) * (0.60 + 0.40 * smooth(0, 0.26, u)) * (0.85 + 0.30 * rand());
     if (rand() < 0.045) sh *= 1.52;
-    c = [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)];
+    c = scale3(c, sh);
     put(PTS, W, c, [0, 0, 0], rand(), 0);
     if (i % 16 === 0) surfSamples.push(W);
   }
@@ -189,7 +189,7 @@ export function addLily(center, axis, L, opts = {}) {
         const c = pist ? mix3( PAL.lilyGreen, PAL.lilyBlue, smooth(0.65, 1.0, t))
                        : mix3( PAL.lilyGreen2, PAL.lilyWhite, t);
         const sh = rnd(0.78, 1.16);
-        put(PTS, fr.pt([p[0] + rnd(-j, j), p[1] + rnd(-j, j), p[2] + rnd(-j, j)]), c.map(x => Math.min(1, x * sh)), [0, 0, 0], rand(), 0);
+        put(PTS, fr.pt([p[0] + rnd(-j, j), p[1] + rnd(-j, j), p[2] + rnd(-j, j)]), scale3(c, sh), [0, 0, 0], rand(), 0);
       }
       const tip = at(1), t0 = at(0.96), ax = norm([tip[0] - t0[0], tip[1] - t0[1], tip[2] - t0[2]]);
       const side = norm(cross(ax, [ca, sa, 0.3]));
@@ -226,7 +226,7 @@ export function addBud(center, axis, L) {
     c = mix3(c, PAL.budViolet, smooth(0.42, 0.95, s) * 0.48);
     if (rib < -0.75) c = mix3(c, PAL.budBlue2, 0.6);
     const sh = (0.34 + 0.8 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2])) * rnd(0.85, 1.15);
-    put(PTS, p, c.map(x => Math.min(1, x * sh)), [0, 0, 0], rand(), 0);
+    put(PTS, p, scale3(c, sh), [0, 0, 0], rand(), 0);
     if (i % 15 === 0) surfSamples.push(p);
     if (i % 24 === 0) {
       const d = fr.dir(norm([Math.cos(th) + rnd(-.4, .4), Math.sin(th) + rnd(-.4, .4), rnd(-.3, .5)])).map(x => x * L * rnd(0.02, 0.05));

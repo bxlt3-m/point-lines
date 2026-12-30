@@ -1,0 +1,13 @@
+/* The quiet "Customize" pill at the bottom of a flower page. */
+.cz-link{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;translate:-50% 0;z-index:10;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(10,10,10,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:rgba(255,255,255,.72);font:500 12.5px/1 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:.01em;white-space:nowrap;text-decoration:none;transition:color .2s ease,border-color .2s ease}
+.cz-link::after{content:"";position:absolute;inset:-3px}/* 44px touch target */
+.cz-link[hidden]{display:none}
+.cz-link svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.cz-link:focus-visible{color:#fff;border-color:rgba(255,255,255,.75);outline:2px solid #fff;outline-offset:2px}
+@media (hover:hover){.cz-link:hover{color:#fff;border-color:rgba(255,255,255,.75)}}
+/* Garden hub: 10px above the flower switcher (18px offset + 52px bar). */
+#customize{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+/* Butterfly lily: the third item of the bottom bar. */
+#hud .cz-link{position:relative;bottom:auto;left:auto;translate:none;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (max-width:460px){#hud .cz-link{width:44px;padding:0}#hud .cz-link span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (prefers-reduced-motion:reduce){.cz-link{transition:none}}

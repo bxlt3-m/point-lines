@@ -1,6 +1,9 @@
 // GLSL for the tulip point-and-line renderer.
 export const VS = `
 attribute vec3 aPos, aCol, aVec; attribute vec2 aSF;
+attribute vec4 aWi, aWw;
+uniform vec3 uPal[64]; // palette change since the geometry was built (zero until a colour is edited)
+uniform float uFlat;
 uniform mat3 uR; uniform float uT, uF, uAsp, uPs, uAlpha, uBias, uHair;
 varying vec4 vC;
 vec3 flow(vec3 p, float t){
@@ -22,7 +25,13 @@ void main(){
   float w = 6.5 - q.z;
   gl_Position = vec4(q.x*uF/uAsp, (q.y + 0.22)*uF, (-q.z*0.15 - uBias)*w, w);
   gl_PointSize = uPs * 6.5 / w;
-  vC = vec4(aCol, uAlpha * (1.0 - 0.45*tip));
+  vec3 base = aCol;
+  float ws = aWw.x + aWw.y + aWw.z + aWw.w;
+  if (ws > 0.0) {
+    vec3 d = aWw.x * uPal[int(aWi.x + 0.5)] + aWw.y * uPal[int(aWi.y + 0.5)] + aWw.z * uPal[int(aWi.z + 0.5)] + aWw.w * uPal[int(aWi.w + 0.5)];
+    base = uFlat > 0.5 ? clamp((aCol + d) / ws, 0.0, 1.0) : clamp(aCol + d, 0.0, 1.0);
+  }
+  vC = uFlat > 0.5 ? vec4(base, 1.0) : vec4(base, uAlpha * (1.0 - 0.45*tip));
 }`;
 
 export const FS = `precision mediump float; varying vec4 vC; void main(){ gl_FragColor = vC; }`;

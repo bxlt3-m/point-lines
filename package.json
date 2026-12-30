@@ -1,6 +1,9 @@
 {
   "name": "point-lines",
   "private": true,
+  "author": "Farah Mohamed Amine (https://github.com/bxlt3-m)",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/bxlt3-m/point-lines.git" },
   "version": "1.0.0",
   "scripts": {
     "dev": "npx serve ."

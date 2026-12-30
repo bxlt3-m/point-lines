@@ -2,6 +2,9 @@
 export const VS = `
 attribute vec3 aPos, aCol, aVec;
 attribute vec2 aSF;
+attribute vec4 aWi, aWw;
+uniform vec3 uPal[64]; // palette change since the geometry was built (zero until a colour is edited)
+uniform float uFlat;
 uniform mat3 uR;
 uniform float uT, uF, uAsp, uPs, uAlpha, uBias, uHair, uCamW, uCamY, uBloom, uDir;
 varying vec4 vC;
@@ -67,7 +70,13 @@ void main() {
   gl_Position = vec4(q.x * uF / uAsp, (q.y + uCamY) * uF, (-q.z * 0.15 - uBias) * w, w);
   gl_PointSize = uPs * (0.35 + 0.65 * unfurl) * uCamW / w;
   float fade = smoothstep(0.0, 0.35, b);
-  vC = vec4(aCol * (0.45 + 0.55 * fade) * moteFade, uAlpha * fade * (1.0 - 0.45 * tip));
+  vec3 base = aCol;
+  float ws = aWw.x + aWw.y + aWw.z + aWw.w;
+  if (ws > 0.0) {
+    vec3 d = aWw.x * uPal[int(aWi.x + 0.5)] + aWw.y * uPal[int(aWi.y + 0.5)] + aWw.z * uPal[int(aWi.z + 0.5)] + aWw.w * uPal[int(aWi.w + 0.5)];
+    base = uFlat > 0.5 ? clamp((aCol + d) / ws, 0.0, 1.0) : clamp(aCol + d, 0.0, 1.0);
+  }
+  vC = uFlat > 0.5 ? vec4(base, 1.0) : vec4(base * (0.45 + 0.55 * fade) * moteFade, uAlpha * fade * (1.0 - 0.45 * tip));
 }
 `;
 

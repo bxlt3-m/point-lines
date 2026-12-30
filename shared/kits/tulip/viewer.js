@@ -1,28 +1,50 @@
 // The tulip viewer: compiles the shader, owns the camera and input, and runs the render loop.
 import { VS, FS } from './shaders.js';
 import { clamp, seedRng } from '../../engine/math.js';
-import { CONN, HAIR, PTS } from './buffers.js';
+import { CONN, HAIR, PTS, clearBuffers } from './buffers.js';
 import { createGL, watchContext } from '../../engine/gl.js';
 
-export function startViewer({ canvas: cv, build, view, seed = 20261110 }) {
+// Takes either { canvas, build, view, seed } (the public tulip page) or { canvas, flowers, initial } (the customize page).
+export function startViewer(opts) {
+  const cv = opts.canvas;
+  let build = opts.build, view = opts.view, seed = opts.seed ?? 20261110, palette = null, key = 'tulip';
+  if (opts.flowers) { const f = opts.flowers.find(x => x.key === opts.initial) || opts.flowers[0]; build = f.build; view = f.config.view; seed = f.config.seed ?? seed; palette = f.config.palette; key = f.key; }
+  const bloom = { phase: 'idle', progress: 1 };   // the customize page's Reset sets phase to 'opening' and waits for 'idle'
+  const M = { ...view, seed };   // live copy of the view; the customize page edits it through meta
   const gl = createGL(cv);
-  seedRng(seed);
-  build();
+  // Palette colours are tagged so every vertex stores which palette entries it blends; the shader applies palette changes.
+  let palList = [], palBase = [], flatReq = null;
+  const palFlat = new Float32Array(64 * 3);
+  function tagPal(P) {
+    palList = []; palBase = [];
+    if (!P) return;
+    const ks = Object.keys(P);
+    if (ks.length > 64) return;
+    ks.forEach((k, i) => { const c = P[k]; if (Array.isArray(c) && c.length === 3) { c.w = { [i]: 1 }; palList[i] = c; palBase[i] = [c[0], c[1], c[2]]; } });
+  }
   function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
   const prog = gl.createProgram();
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
   gl.linkProgram(prog); gl.useProgram(prog);
-  const loc = {}; for (const n of ['aPos', 'aCol', 'aVec', 'aSF']) loc[n] = gl.getAttribLocation(prog, n);
-  const U = {}; for (const n of ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair']) U[n] = gl.getUniformLocation(prog, n);
+  const loc = {}; for (const n of ['aPos', 'aCol', 'aVec', 'aSF', 'aWi', 'aWw']) loc[n] = gl.getAttribLocation(prog, n);
+  const U = {}; for (const n of ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair', 'uPal', 'uFlat']) U[n] = gl.getUniformLocation(prog, n);
 
-  function buf(arr) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return { b, n: arr.length / 11 }; }
-  const B = { pts: buf(PTS), hair: buf(HAIR), conn: buf(CONN) };
+  function buf(arr) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return { b, n: arr.length / 19 }; }
+  let B = null;
+  function show() {
+    seedRng(M.seed ?? seed); clearBuffers(); tagPal(palette); build();
+    if (B) for (const o of Object.values(B)) gl.deleteBuffer(o.b);
+    B = { pts: buf(PTS), hair: buf(HAIR), conn: buf(CONN) };
+  }
+  show();
   function bind(o) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, o.b); const S = 44;
+    gl.bindBuffer(gl.ARRAY_BUFFER, o.b); const S = 76;
     gl.enableVertexAttribArray(loc.aPos); gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, S, 0);
     gl.enableVertexAttribArray(loc.aCol); gl.vertexAttribPointer(loc.aCol, 3, gl.FLOAT, false, S, 12);
     gl.enableVertexAttribArray(loc.aVec); gl.vertexAttribPointer(loc.aVec, 3, gl.FLOAT, false, S, 24);
     gl.enableVertexAttribArray(loc.aSF); gl.vertexAttribPointer(loc.aSF, 2, gl.FLOAT, false, S, 36);
+    gl.enableVertexAttribArray(loc.aWi); gl.vertexAttribPointer(loc.aWi, 4, gl.FLOAT, false, S, 44);
+    gl.enableVertexAttribArray(loc.aWw); gl.vertexAttribPointer(loc.aWw, 4, gl.FLOAT, false, S, 60);
   }
 
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -66,7 +88,7 @@ export function startViewer({ canvas: cv, build, view, seed = 20261110 }) {
   addEventListener('pointercancel', endPtr);
 
   const zoom = { cur: 1.0, target: 1.0 };
-  addEventListener('wheel', e => {
+  cv.addEventListener('wheel', e => {
     e.preventDefault();
     zoom.target = clamp(zoom.target * Math.exp(-e.deltaY * 0.0012), 0.65, 1.90);
   }, { passive: false });
@@ -77,6 +99,7 @@ export function startViewer({ canvas: cv, build, view, seed = 20261110 }) {
   function frameLoop(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     adaptDPR(dt); last = now; if (!paused) t += dt;
+    if (bloom.phase === 'opening') { bloom.start ??= now; bloom.progress = Math.min(1, (now - bloom.start) / 1150); if (bloom.progress >= 1) { bloom.phase = 'idle'; bloom.start = null; } }
     if (!dragging && !RM && (vel.x || vel.y)) {
       orbit.x = clamp(orbit.x + vel.x, -1.4, 1.4); orbit.y = clamp(orbit.y + vel.y, -1.4, 1.4);
       vel.x *= 0.93; vel.y *= 0.93;
@@ -92,10 +115,11 @@ export function startViewer({ canvas: cv, build, view, seed = 20261110 }) {
     // R = Rx * Ry  (column-major)
     const R = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
     const asp = cv.width / cv.height;
-    const baseF = Math.min(view.camW / view.spanY, view.camW * asp / view.spanX);
+    const baseF = Math.min(M.camW / M.spanY, M.camW * asp / M.spanX);
 
+    const drawScene = flat => {
     gl.depthMask(true);
-    const bg = view.background || [0, 0, 0];
+    const bg = M.background || [0, 0, 0];
     gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
     gl.uniformMatrix3fv(U.uR, false, R);
@@ -103,19 +127,25 @@ export function startViewer({ canvas: cv, build, view, seed = 20261110 }) {
     gl.uniform1f(U.uF, baseF * zoom.cur * (RM ? 1 : 1 + 0.009 * Math.sin(t * 0.6)));
     gl.uniform1f(U.uPs, Math.max(1.6, Math.min(cv.height, cv.width * 1.2) / 900 * 2.45 * Math.sqrt(zoom.cur)));
     gl.uniform1f(U.uHair, 1.0 + 0.45 * Math.sin(t * 0.55));
+    for (let i = 0; i < palList.length; i++) { const c = palList[i], b0 = palBase[i]; if (c) { palFlat[i * 3] = c[0] - b0[0]; palFlat[i * 3 + 1] = c[1] - b0[1]; palFlat[i * 3 + 2] = c[2] - b0[2]; } }
+    gl.uniform3fv(U.uPal, palFlat); gl.uniform1f(U.uFlat, flat ? 1 : 0);
 
     gl.disable(gl.BLEND); gl.depthMask(true);
     gl.uniform1f(U.uAlpha, 1); gl.uniform1f(U.uBias, 0);
     bind(B.pts); gl.drawArrays(gl.POINTS, 0, B.pts.n);
+    if (flat) return;
 
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.uniform1f(U.uAlpha, 0.11);
     bind(B.conn); gl.drawArrays(gl.LINES, 0, B.conn.n);
     gl.uniform1f(U.uAlpha, 0.7); gl.uniform1f(U.uBias, 0.004);
     bind(B.hair); gl.drawArrays(gl.LINES, 0, B.hair.n);
+    };
+    drawScene(false);
+    if (flatReq) { const cb = flatReq; flatReq = null; drawScene(true); cb(cv); drawScene(false); }
     if (!document.documentElement.classList.contains('ready')) document.documentElement.classList.add('ready');
     requestAnimationFrame(frameLoop);
   }
   requestAnimationFrame(frameLoop);
-  return { buffers: () => ({ PTS, HAIR, CONN }) };
+  return { buffers: () => ({ PTS, HAIR, CONN }), show, meta: { [key]: M }, bloom, flat: cb => { flatReq = cb; } };
 }

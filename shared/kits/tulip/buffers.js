@@ -2,7 +2,20 @@ import { cross, norm } from '../../engine/math.js';
 // Shared drawing buffers for the tulip renderer. The flower pushes points and lines in here; the viewer uploads them to the GPU.
 export const PTS = [], HAIR = [], CONN = [];
 export const surfSamples = [];
-export function put(arr, p, c, v, seed, flag) { arr.push(p[0], p[1], p[2], c[0], c[1], c[2], v[0], v[1], v[2], seed, flag); }
+export function clearBuffers() { PTS.length = HAIR.length = CONN.length = surfSamples.length = 0; }
+// 19 floats per vertex: position, colour, hair vector, seed, flag, then 4 palette indices and 4 weights (zeros when the colour is fixed).
+export function put(arr, p, c, v, seed, flag) {
+  arr.push(p[0], p[1], p[2], c[0], c[1], c[2], v[0], v[1], v[2], seed, flag);
+  const w = c.w;
+  if (!w) { arr.push(0, 0, 0, 0, 0, 0, 0, 0); return; }
+  const e = Object.entries(w).sort((a, b) => b[1] - a[1]), top = e.slice(0, 4);
+  let all = 0, kept = 0;
+  for (const x of e) all += x[1];
+  for (const x of top) kept += x[1];
+  const k = kept > 0 ? all / kept : 0;
+  for (let i = 0; i < 4; i++) arr.push(top[i] ? +top[i][0] : 0);
+  for (let i = 0; i < 4; i++) arr.push(top[i] ? top[i][1] * k : 0);
+}
 
 export function frame(center, axis) {
   const Z = norm(axis);
